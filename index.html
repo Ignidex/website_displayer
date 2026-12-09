@@ -50,7 +50,7 @@ footer{text-align:center;padding:1rem;background:var(--vert);color:var(--sable);
     <select id="me"><option value="">— choisis ton prénom —</option></select>
     <div class="status" id="status">Chargement…</div>
   </div>
-  <div id="demo" class="demo" hidden>⚠️ Mode démo : aucune base de données n'est configurée, les choix restent uniquement sur cet appareil. Renseigne <code>DB_URL</code> dans le fichier pour les partager.</div>
+  <div id="demo" class="demo" hidden>⚠️ Mode démo : aucune base de données n'est configurée, les choix restent uniquement sur cet appareil. Renseigne <code>GIST_ID</code> dans le fichier pour les partager.</div>
   <div id="sections"></div>
   <section class="recap">
     <h2>Récapitulatif par personne</h2>
@@ -63,10 +63,11 @@ footer{text-align:center;padding:1rem;background:var(--vert);color:var(--sable);
 
 <script>
 // ====== CONFIG ======
-// URL de la Firebase Realtime Database (sans "/" à la fin). Vide = mode démo (localStorage).
-const DB_URL = "";
+// Base de données = un Gist GitHub. Mets ici l'identifiant du gist (la fin de son URL).
+// Vide = mode démo (localStorage). Le jeton n'est PAS dans ce fichier : il arrive via le lien #cle=...
+const GIST_ID = "";
 
-const GUESTS = ["Jl","Noé","Ar","Mart","Ma","In","Nik","Bas","Laur","El","Co","Mil","Eme","Quent","Manu","Ju","Sam","Val","Lou","Elo","Mar","Bap"];
+const GUESTS = ["Jean-Luc","Arielle","Marine","Nika","Laurent","Elo d'amour","Coco que j'aimme","Emeline la goat","Quentin","Manu","Julien","Samu","Val","Louis","Baptiste"];
 
 // max: nombre de personnes max pour l'élément (0 = illimité). note: demande une précision.
 const MENU = [
@@ -127,24 +128,45 @@ const $ = s => document.querySelector(s);
 const keyOf = n => n.replace(/[.#$\[\]\/]/g, "_");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-async function fetchClaims(){
-  if(!DB_URL) return JSON.parse(localStorage.getItem("noel-claims") || "{}");
-  const r = await fetch(DB_URL + "/claims.json?t=" + Date.now());
-  if(!r.ok) throw new Error(r.status);
-  return (await r.json()) || {};
+// --- Jeton GitHub : lu dans le lien (#cle=...), puis gardé sur l'appareil ---
+const hashKey = new URLSearchParams(location.hash.slice(1)).get("cle");
+if(hashKey){ localStorage.setItem("noel-cle", hashKey); history.replaceState(null, "", location.pathname + location.search); }
+const TOKEN = localStorage.getItem("noel-cle") || "";
+const API = "https://api.github.com/gists/" + GIST_ID;
+const headers = () => Object.assign({"Accept":"application/vnd.github+json"}, TOKEN ? {"Authorization":"Bearer " + TOKEN} : {});
+// Un fichier du gist par inscription : "<item>__<prénom>.json" -> écritures indépendantes, pas d'écrasement.
+const fileOf = (itemId, name) => itemId + "__" + encodeURIComponent(keyOf(name)).replace(/%/g, "~") + ".json";
+let etag = "", lastClaims = {};
+
+async function fetchClaims(force){
+  if(!GIST_ID) return JSON.parse(localStorage.getItem("noel-claims") || "{}");
+  const h = headers(); if(etag && !force) h["If-None-Match"] = etag;   // 304 = gratuit pour le quota
+  const r = await fetch(API, {headers:h, cache:"no-store"});
+  if(r.status === 304) return lastClaims;
+  if(!r.ok) throw new Error(r.status === 403 || r.status === 429 ? "quota GitHub atteint, patiente un peu" : "GitHub " + r.status);
+  etag = r.headers.get("ETag") || "";
+  const g = await r.json(), c = {};
+  for(const f of Object.values(g.files || {})){
+    if(!f.filename.endsWith(".json") || !f.filename.includes("__")) continue;
+    try{ const v = JSON.parse(f.content); (c[v.item] = c[v.item] || {})[keyOf(v.name)] = v; }catch(e){}
+  }
+  return lastClaims = c;
 }
 async function writeClaim(itemId, name, value){
-  if(!DB_URL){
+  if(!GIST_ID){
     const c = JSON.parse(localStorage.getItem("noel-claims") || "{}");
     c[itemId] = c[itemId] || {};
     if(value) c[itemId][keyOf(name)] = value; else delete c[itemId][keyOf(name)];
     localStorage.setItem("noel-claims", JSON.stringify(c));
     return;
   }
-  const url = `${DB_URL}/claims/${itemId}/${encodeURIComponent(keyOf(name))}.json`;
-  const r = await fetch(url, value ? {method:"PUT", body:JSON.stringify(value)} : {method:"DELETE"});
-  if(!r.ok) throw new Error(r.status);
+  const file = fileOf(itemId, name);
+  const body = {files:{[file]: value ? {content: JSON.stringify(Object.assign({item:itemId}, value))} : null}};
+  const r = await fetch(API, {method:"PATCH", headers:headers(), body:JSON.stringify(body)});
+  if(!r.ok && !(r.status === 422 && !value)) throw new Error("GitHub " + r.status);
+  etag = "";
 }
+const canWrite = () => !GIST_ID || !!TOKEN;
 
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2500); }
 const me = () => $("#me").value;
@@ -160,7 +182,8 @@ function render(){
       const full = it.max && people.length >= it.max;
       const cap = it.max ? `<span class="cap ${full?"full":""}">${people.length}/${it.max}</span>`
                          : (people.length ? `<span class="cap">${people.length}</span>` : "");
-      const btn = !who ? `<button disabled>Choisis ton prénom</button>`
+      const btn = !canWrite() ? `<button disabled>Lecture seule</button>`
+        : !who ? `<button disabled>Choisis ton prénom</button>`
         : mine ? `<button class="off" data-act="del" data-id="${it.id}">Je retire</button>`
         : full ? `<button disabled>Complet</button>`
         : `<button data-act="add" data-id="${it.id}">Je prends</button>`;
@@ -195,7 +218,7 @@ $("#sections").addEventListener("click", async e => {
     if(b.dataset.act === "del"){
       await writeClaim(id, who, null); toast("Retiré : " + it.label);
     } else {
-      claims = await fetchClaims(); // revérifie la place juste avant
+      claims = await fetchClaims(true); // revérifie la place juste avant
       if(it.max && list(id).length >= it.max){ toast("Trop tard, c'est complet !"); render(); return; }
       let note = "";
       if(it.note){ note = (prompt(it.note) || "").trim(); if(!note) { render(); return; } }
@@ -220,9 +243,12 @@ sel.addEventListener("change", () => {
   render();
 });
 
-if(!DB_URL) $("#demo").hidden = false;
+if(!GIST_ID) $("#demo").hidden = false;
+else if(!TOKEN){ const d=$("#demo"); d.hidden=false; d.innerHTML="🔒 Lecture seule : ouvre le lien complet reçu (celui qui finit par <code>#cle=…</code>) pour pouvoir t'inscrire."; }
 refresh();
-setInterval(refresh, 10000);
+// Rafraîchit toutes les 20 s (60 s sans jeton : GitHub limite à 60 lectures/heure), seulement si l'onglet est visible.
+setInterval(() => { if(!document.hidden) refresh(); }, TOKEN || !GIST_ID ? 20000 : 60000);
+document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });
 </script>
 </body>
 </html>
