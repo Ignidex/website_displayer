@@ -1,10 +1,9 @@
-import { randomInt } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import pg from 'pg';
 import { MENU } from '../frontend/menu.mjs';
-import { children, possibilities } from './draw.mjs';
+import { children, fixedPairs, possibilities } from './draw.mjs';
 
 if (!process.env.DATABASE_URL) {
   console.error('Ajoute DATABASE_URL pour connecter le service à PostgreSQL.');
@@ -47,7 +46,7 @@ app.get('/api/health', async (_req, res) => {
 
 app.get('/api/claims', async (_req, res) => {
   const { rows } = await pool.query(`
-    SELECT item_id AS item, guest_name AS name, note, created_at AS t
+    SELECT item_id AS item, guest_name AS name, note, quantity, created_at AS t
     FROM meal_claims
     ORDER BY created_at, guest_name
   `);
@@ -60,8 +59,12 @@ app.put('/api/claims/:item', async (req, res) => {
 
   const name = guestName(req.body?.name);
   const note = typeof req.body?.note === 'string' ? req.body.note.trim() : '';
+  const quantity = item.bottles ? req.body?.quantity : 1;
   if (!name || note.length > 200 || note.includes('\0') || (item.note && !note)) {
     return res.status(400).json({ error: 'Vérifie le prénom et la précision (200 caractères maximum).' });
+  }
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || (item.bottles && quantity >= item.max)) {
+    return res.status(400).json({ error: 'Choisis un nombre de bouteilles valide pour laisser une part aux autres.' });
   }
 
   const client = await pool.connect();
@@ -69,17 +72,17 @@ app.put('/api/claims/:item', async (req, res) => {
     await client.query('BEGIN');
     await client.query('SELECT pg_advisory_xact_lock(1, hashtext($1))', [item.id]);
     const { rows: [claim] } = await client.query(`
-      SELECT COUNT(*)::int AS total, COALESCE(bool_or(guest_name = $2), false) AS existing
+      SELECT COALESCE(SUM(quantity) FILTER (WHERE guest_name <> $2), 0)::int AS others
       FROM meal_claims WHERE item_id = $1
     `, [item.id, name]);
-    if (item.max && claim.total >= item.max && !claim.existing) {
+    if (item.max && claim.others + quantity > item.max) {
       await client.query('ROLLBACK');
       return res.status(409).json({ error: 'Ce plat est complet.' });
     }
     await client.query(`
-      INSERT INTO meal_claims (item_id, guest_name, note) VALUES ($1, $2, $3)
-      ON CONFLICT (item_id, guest_name) DO NOTHING
-    `, [item.id, name, note]);
+      INSERT INTO meal_claims (item_id, guest_name, note, quantity) VALUES ($1, $2, $3, $4)
+      ON CONFLICT (item_id, guest_name) DO UPDATE SET note = EXCLUDED.note, quantity = EXCLUDED.quantity
+    `, [item.id, name, note, quantity]);
     await client.query('COMMIT');
     res.status(204).end();
   } catch (error) {
@@ -104,8 +107,7 @@ function guestName(value) {
 }
 
 async function getDraw() {
-  const { rows } = await pool.query('SELECT pairs, created_at AS "createdAt" FROM gift_draw WHERE id = 1');
-  return rows[0] ?? null;
+  return { pairs: fixedPairs };
 }
 
 app.get('/api/gifts', async (_req, res) => {
@@ -113,13 +115,7 @@ app.get('/api/gifts', async (_req, res) => {
 });
 
 app.post('/api/gifts/draw', async (_req, res) => {
-  const pairs = possibilities[randomInt(possibilities.length)];
-  const { rows } = await pool.query(`
-    INSERT INTO gift_draw (id, pairs) VALUES (1, $1)
-    ON CONFLICT (id) DO NOTHING
-    RETURNING pairs, created_at AS "createdAt"
-  `, [JSON.stringify(pairs)]);
-  res.status(rows.length ? 201 : 200).json({ draw: rows[0] ?? await getDraw() });
+  res.json({ draw: await getDraw() });
 });
 
 app.get('/api/gifts/possibilities', (req, res) => {

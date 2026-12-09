@@ -1,4 +1,4 @@
-export const GUESTS = ["Jean-Luc","Arielle","Maryse","Nika","Laurent","Elo d'amour","Coco que j'aime","Emeline la goat","Quentin","Manu","Julien","Samu","Val","Louis","Marine","Baptiste"];
+export const GUESTS = ["Jean-Luc","Arielle","Maryse","Nika","Laurent","Elo d'amour","Coco que j'aime","Emeline la goat","Quentin","Manu","Julien","Samu","Val","Louis","Marine","Baptiste","Thomas"];
 
 // max: nombre de personnes max pour l'élément (0 = illimité). note: demande une précision.
 export const MENU = [
@@ -39,16 +39,16 @@ export const MENU = [
     {id:"d-mousse-choco", label:"Mousse chocolat", max:1},
     {id:"d-autre", label:"Autre dessert", max:0, note:"Quel dessert ?"},
   ]},
-  {id:"boissons", title:"Boissons", sub:"Je prends quelques boissons", items:[
-    {id:"b-eau-pet", label:"4 bouteilles d'eau pétillante", max:1},
-    {id:"b-eau-plate", label:"6 bouteilles d'eau plate", max:1},
-    {id:"b-coca", label:"2 bouteilles de coca (zéro / sans caféine)", max:1},
-    {id:"b-kidibul", label:"2 bouteilles de Kidibul", max:1},
-    {id:"b-soda", label:"2 bouteilles de soda (Sprite, Fanta…)", max:1},
-    {id:"b-jus", label:"2 bouteilles de jus de fruit", max:1},
-    {id:"b-vin-blanc", label:"6 bouteilles de vin blanc", max:1},
-    {id:"b-vin-rouge", label:"5 bouteilles de vin rouge", max:1},
-    {id:"b-mousseux", label:"6 bouteilles de mousseux", max:1},
-    {id:"b-aperol", label:"3 bouteilles d'Apérol", max:1},
+  {id:"boissons", title:"Boissons", sub:"Choisis le nombre de bouteilles que tu apportes. Les bouteilles se partagent entre plusieurs personnes.", items:[
+    {id:"b-eau-pet", label:"Eau pétillante", max:4, bottles:true},
+    {id:"b-eau-plate", label:"Eau plate", max:6, bottles:true},
+    {id:"b-coca", label:"Coca (zéro / sans caféine)", max:2, bottles:true},
+    {id:"b-kidibul", label:"Kidibul", max:2, bottles:true},
+    {id:"b-soda", label:"Soda (Sprite, Fanta…)", max:2, bottles:true},
+    {id:"b-jus", label:"Jus de fruit", max:2, bottles:true},
+    {id:"b-vin-blanc", label:"Vin blanc", max:6, bottles:true},
+    {id:"b-vin-rouge", label:"Vin rouge", max:5, bottles:true},
+    {id:"b-mousseux", label:"Mousseux", max:6, bottles:true},
+    {id:"b-aperol", label:"Apérol", max:3, bottles:true},
   ]},
 ];

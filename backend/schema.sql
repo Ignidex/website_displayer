@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS gift_draw (
   created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE meal_claims ADD COLUMN IF NOT EXISTS quantity integer NOT NULL DEFAULT 1 CHECK (quantity > 0);
+
 INSERT INTO meal_claims (item_id, guest_name, note, created_at)
 SELECT item_id, 'Coco que j''aime', note, created_at
 FROM meal_claims WHERE guest_name = 'Coco que j''aimme'

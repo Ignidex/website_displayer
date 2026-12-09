@@ -30,8 +30,8 @@ function showDraw(savedDraw, reveal = false) {
   draw = savedDraw;
   $('#draw-pairs').replaceChildren(...pairList(draw.pairs));
   result.hidden = false;
-  drawLabel('Voir le tirage');
-  drawStatus.textContent = 'Le même tirage est partagé avec toute la famille.';
+  drawLabel('Voir les cadeaux');
+  drawStatus.textContent = 'Les échanges sont partagés avec toute la famille.';
   if (reveal) {
     result.classList.add('reveal');
     focusDraw();
@@ -45,7 +45,7 @@ function focusDraw() {
 
 async function loadGifts() {
   drawButton.disabled = true;
-  drawStatus.textContent = 'Recherche du tirage…';
+  drawStatus.textContent = 'Chargement…';
   try {
     const data = await request('/api/gifts');
     $('#children').replaceChildren(...data.children.map(name => {

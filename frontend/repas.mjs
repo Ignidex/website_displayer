@@ -21,15 +21,17 @@ function render(){
     ${sec.items.map(it => {
       const people = list(it.id);
       const mine = who && claims[it.id]?.[who];
-      const full = it.max && people.length >= it.max;
-      const cap = it.max ? `<span class="cap ${full?"full":""}">${people.length}/${it.max}</span>`
+      const total = people.reduce((sum, person) => sum + (it.bottles ? person.quantity : 1), 0);
+      const full = it.max && total >= it.max;
+      const cap = it.max ? `<span class="cap ${full?"full":""}">${total}/${it.max}${it.bottles ? " bouteilles" : ""}</span>`
                          : (people.length ? `<span class="cap">${people.length}</span>` : "");
       const btn = !loaded || saving ? `<button disabled>Patiente…</button>`
         : !who ? `<button disabled>Choisis ton prénom</button>`
+        : mine && it.bottles ? `<span><button data-act="edit" data-id="${it.id}">Modifier</button> <button class="off" data-act="del" data-id="${it.id}">Je retire</button></span>`
         : mine ? `<button class="off" data-act="del" data-id="${it.id}">Je retire</button>`
         : full ? `<button disabled>Complet</button>`
         : `<button data-act="add" data-id="${it.id}">Je prends</button>`;
-      const chips = people.map(p => `<span class="chip ${p.name===who?"me":""}">${esc(p.name)}${p.note?` <em>(${esc(p.note)})</em>`:""}</span>`).join("");
+      const chips = people.map(p => `<span class="chip ${p.name===who?"me":""}">${esc(p.name)}${it.bottles ? ` <em>(${p.quantity} bouteille${p.quantity > 1 ? "s" : ""})</em>` : ""}${p.note?` <em>(${esc(p.note)})</em>`:""}</span>`).join("");
       return `<div class="item"><div class="lbl">${it.label}${cap}</div>${btn}<div class="names">${chips}</div></div>`;
     }).join("")}
     </section>`).join("");
@@ -37,7 +39,7 @@ function render(){
   // recap
   const byPerson = Object.create(null);
   for(const sec of MENU) for(const it of sec.items) for(const p of list(it.id)){
-    (byPerson[p.name] = byPerson[p.name] || []).push(it.label + (p.note?` (${p.note})`:"") + (sec.id==="mange"?" – à manger":""));
+    (byPerson[p.name] = byPerson[p.name] || []).push((it.bottles ? p.quantity + " bouteille" + (p.quantity > 1 ? "s" : "") + " – " : "") + it.label + (p.note?` (${p.note})`:"") + (sec.id==="mange"?" – à manger":""));
   }
   const names = [...new Set([...GUESTS, ...Object.keys(byPerson)])];
   $("#recap").innerHTML = names.map(n => `<tr><td>${esc(n)}</td><td>${byPerson[n] ? byPerson[n].map(esc).join(" · ") : '<span class="none">rien pour l\'instant</span>'}</td></tr>`).join("");
@@ -71,6 +73,19 @@ $("#sections").addEventListener("click", async event => {
   const item = MENU.flatMap(section => section.items).find(option => option.id === id);
   const removing = button.dataset.act === "del";
   let note = "";
+  let quantity = 1;
+  if (!removing && item.bottles) {
+    const mine = claims[id]?.[name]?.quantity || 0;
+    const takenByOthers = list(id).reduce((sum, person) => sum + person.quantity, 0) - mine;
+    const maximum = Math.min(item.max - 1, item.max - takenByOthers);
+    const answer = prompt(`Combien de bouteilles de ${item.label} ? (1 à ${maximum})`, mine || 1);
+    if (answer === null) return;
+    quantity = Number(answer.trim());
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > maximum) {
+      toast(`Choisis un nombre entre 1 et ${maximum}.`);
+      return;
+    }
+  }
   if (!removing && item.note) {
     note = (prompt(item.note) || "").trim();
     if (!note) return;
@@ -81,7 +96,7 @@ $("#sections").addEventListener("click", async event => {
   try {
     await request("/api/claims/" + id, {
       method: removing ? "DELETE" : "PUT",
-      body: { name, note }
+      body: { name, note, quantity }
     });
     toast((removing ? "Retiré : " : "Noté : ") + item.label);
   } catch (error) {

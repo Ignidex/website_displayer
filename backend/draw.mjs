@@ -1,4 +1,8 @@
-export const children = ['Marti', 'Noé', 'Eliot', 'Milo', 'Inès', 'Basile'];
+export const children = ['Basile', 'Milo', 'Marti', 'Eliott', 'Inès', 'Noé'];
+export const fixedPairs = children.map((giver, index) => ({
+  giver,
+  recipient: children[(index + 1) % children.length]
+}));
 
 function arrangements(recipients = []) {
   const giver = children[recipients.length];
