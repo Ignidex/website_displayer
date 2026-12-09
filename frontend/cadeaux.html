@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#14281f">
+  <title>L’échange des cadeaux · Noël en famille</title>
+  <link rel="stylesheet" href="/cadeaux.css">
+  <script type="module" src="/cadeaux.mjs"></script>
+</head>
+<body>
+  <header class="topbar wrap">
+    <a class="brand" href="/"><span aria-hidden="true">✦</span> Noël en famille</a>
+    <nav aria-label="Navigation principale">
+      <a href="/">Le repas</a>
+      <a href="/cadeaux" aria-current="page">Les cadeaux</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="titre">
+      <div class="hero-copy">
+        <h1 id="titre">L’échange<br>des <em>cadeaux</em></h1>
+        <p>Un cadeau à offrir, un cadeau à recevoir.<br>Le hasard s’occupe du reste.</p>
+        <button id="draw-button" class="primary" type="button" disabled>Lancer le tirage <span aria-hidden="true">✧</span></button>
+        <p id="draw-status" class="draw-status" role="status">Recherche du tirage…</p>
+      </div>
+      <div class="hero-photo" aria-hidden="true">
+        <img src="/assets/cadeaux.webp" alt="" width="1200" height="800" fetchpriority="high">
+        <span class="light light-one">✦</span>
+        <span class="light light-two">✧</span>
+        <span class="light light-three">✦</span>
+      </div>
+    </section>
+
+    <section class="participants" aria-labelledby="participants-heading">
+      <h2 id="participants-heading">Les participants</h2>
+      <ul id="children" class="children"></ul>
+    </section>
+
+    <section class="result" id="result" hidden aria-labelledby="result-heading">
+      <h2 id="result-heading" tabindex="-1">Qui offre à qui ?</h2>
+      <ul id="draw-pairs" class="pairs"></ul>
+    </section>
+
+    <details class="possibilities" id="possibilities">
+      <summary>
+        <span>Toutes les combinaisons <small id="total"></small></span>
+        <span class="disclosure" aria-hidden="true">+</span>
+      </summary>
+      <div class="possibilities-content">
+        <p>Chaque enfant offre et reçoit un cadeau. Personne ne se tire soi-même.</p>
+        <p id="possibilities-status" class="possibilities-status" role="status"></p>
+        <div class="pagination" id="pagination" hidden>
+          <button type="button" id="previous" aria-label="Page précédente">← <span>Précédente</span></button>
+          <span id="page-label" aria-live="polite"></span>
+          <button type="button" id="next" aria-label="Page suivante"><span>Suivante</span> →</button>
+        </div>
+        <ol class="combination-grid" id="combinations"></ol>
+      </div>
+    </details>
+  </main>
+  <footer class="wrap">Joyeux Noël <span aria-hidden="true">✦</span></footer>
+</body>
+</html>
+

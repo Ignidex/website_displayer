@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repas de Noël – Qui apporte quoi ?</title>
+<style>
+:root{--rouge:#B3202A;--rouge-d:#7E141B;--vert:#1F4D36;--vert-c:#E3EEE6;--creme:#FFFBF4;--sable:#EADFCB;--encre:#2B211C;--or:#C9A227}
+*{box-sizing:border-box}
+body{margin:0;background:#F6EFE3;color:var(--encre);font-family:Georgia,"Times New Roman",serif;line-height:1.4}
+header{background:var(--vert);color:var(--creme);text-align:center;padding:1.15rem 1rem 2.45rem;border-bottom:6px solid var(--rouge)}
+header p{margin:0;letter-spacing:.25em;text-transform:uppercase;font-size:.8rem;opacity:.85}
+header h1{margin:.3rem 0 0;font-size:clamp(1.9rem,6vw,3.2rem);font-weight:normal;font-style:italic}
+main{max-width:1000px;margin:0 auto;padding:1.2rem 1rem 4rem}
+.who{position:sticky;top:0;z-index:5;background:var(--creme);border:2px solid var(--sable);border-radius:12px;padding:.8rem 1rem;margin:-2.4rem auto 1.5rem;max-width:640px;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.who label{font-weight:bold}
+select,input[type=text]{font:inherit;padding:.4rem .6rem;border:1px solid #bbb;border-radius:8px;background:#fff}
+.status{font-size:.8rem;opacity:.7;width:100%;text-align:center}
+section{background:var(--creme);border:2px solid var(--sable);border-top:8px solid var(--rouge);border-radius:12px;padding:1rem 1.2rem 1.2rem;margin-bottom:1.4rem}
+section h2{margin:0 0 .2rem;color:var(--rouge-d);font-weight:normal;font-size:1.6rem}
+section .sub{margin:0 0 .8rem;opacity:.75;font-style:italic}
+.item{display:grid;grid-template-columns:1fr auto;gap:.3rem .8rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--sable)}
+.item:last-child{border:0}
+.lbl{font-size:1.1rem}
+.cap{font-size:.75rem;font-family:system-ui,sans-serif;background:var(--vert-c);color:var(--vert);border-radius:999px;padding:.1rem .5rem;margin-left:.4rem;white-space:nowrap}
+.cap.full{background:var(--rouge);color:#fff}
+.names{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.3rem}
+.names:empty{display:none}
+.chip{font-family:system-ui,sans-serif;font-size:.8rem;background:var(--vert);color:#fff;border-radius:999px;padding:.15rem .6rem}
+.chip.me{background:var(--rouge)}
+.chip em{opacity:.85}
+button{font:inherit;font-family:system-ui,sans-serif;font-size:.85rem;border:0;border-radius:8px;padding:.45rem .8rem;cursor:pointer;background:var(--vert);color:#fff;white-space:nowrap}
+button.off{background:#fff;color:var(--rouge);border:1px solid var(--rouge)}
+button:disabled{background:#ccc;color:#777;cursor:not-allowed}
+.recap table{width:100%;border-collapse:collapse;font-size:.95rem}
+.recap td{padding:.35rem .3rem;border-bottom:1px solid var(--sable);vertical-align:top}
+.recap td:first-child{font-weight:bold;width:7rem}
+.none{opacity:.5;font-style:italic}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--encre);color:#fff;padding:.6rem 1rem;border-radius:8px;font-family:system-ui,sans-serif;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+footer{text-align:center;padding:1rem;background:var(--vert);color:var(--sable);font-style:italic}
+.family-nav{display:flex;justify-content:center;gap:.45rem;margin:0 auto 1.5rem;font:600 .85rem system-ui,sans-serif}
+.family-nav a{color:inherit;text-decoration:none;padding:.48rem .85rem;border:1px solid #ffffff50;border-radius:999px}
+.family-nav a[aria-current]{background:var(--creme);color:var(--vert);border-color:var(--creme)}
+.family-nav a:hover,.family-nav a:focus-visible{outline:2px solid var(--creme);outline-offset:3px}
+.toast{z-index:6}
+</style>
+</head>
+<body>
+<header>
+  <nav class="family-nav" aria-label="Navigation principale">
+    <a href="/" aria-current="page">Le repas</a>
+    <a href="/cadeaux">Les cadeaux</a>
+  </nav>
+  <p>Repas de Noël 🎄</p><h1>Qui s'occupe de quoi ?</h1></header>
+<main>
+  <div class="who">
+    <label for="me">Je suis :</label>
+    <select id="me"><option value="">— choisis ton prénom —</option></select>
+    <div class="status" id="status" role="status">Chargement…</div>
+  </div>
+  <div id="sections"></div>
+  <section class="recap">
+    <h2>Récapitulatif par personne</h2>
+    <p class="sub">Qui apporte quoi, et qui ne s'est pas encore inscrit.</p>
+    <table id="recap"></table>
+  </section>
+</main>
+<footer>Joyeux Noël ! ✨</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module" src="/repas.mjs"></script>
+</body>
+</html>
