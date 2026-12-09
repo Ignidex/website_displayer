@@ -63,8 +63,8 @@ app.put('/api/claims/:item', async (req, res) => {
   if (!name || note.length > 200 || note.includes('\0') || (item.note && !note)) {
     return res.status(400).json({ error: 'Vérifie le prénom et la précision (200 caractères maximum).' });
   }
-  if (!Number.isSafeInteger(quantity) || quantity < 1 || (item.bottles && quantity >= item.max)) {
-    return res.status(400).json({ error: 'Choisis un nombre de bouteilles valide pour laisser une part aux autres.' });
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || (item.bottles && quantity > item.max)) {
+    return res.status(400).json({ error: 'Choisis un nombre de bouteilles valide.' });
   }
 
   const client = await pool.connect();

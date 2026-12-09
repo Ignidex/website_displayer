@@ -25,9 +25,13 @@ function render(){
       const full = it.max && total >= it.max;
       const cap = it.max ? `<span class="cap ${full?"full":""}">${total}/${it.max}${it.bottles ? " bouteilles" : ""}</span>`
                          : (people.length ? `<span class="cap">${people.length}</span>` : "");
-      const btn = !loaded || saving ? `<button disabled>Patiente…</button>`
+      const btn = it.bottles ? `<div class="quantity-controls" aria-label="Bouteilles de ${it.label}">
+          <button type="button" class="off" data-act="decrease" data-id="${it.id}" aria-label="Retirer une bouteille de ${it.label}" ${!loaded || saving || !who || !mine ? "disabled" : ""}>−</button>
+          <span aria-label="Ta quantité">${mine?.quantity || 0}</span>
+          <button type="button" data-act="increase" data-id="${it.id}" aria-label="Ajouter une bouteille de ${it.label}" ${!loaded || saving || !who || full ? "disabled" : ""}>+</button>
+        </div>`
+        : !loaded || saving ? `<button disabled>Patiente…</button>`
         : !who ? `<button disabled>Choisis ton prénom</button>`
-        : mine && it.bottles ? `<span><button data-act="edit" data-id="${it.id}">Modifier</button> <button class="off" data-act="del" data-id="${it.id}">Je retire</button></span>`
         : mine ? `<button class="off" data-act="del" data-id="${it.id}">Je retire</button>`
         : full ? `<button disabled>Complet</button>`
         : `<button data-act="add" data-id="${it.id}">Je prends</button>`;
@@ -71,21 +75,11 @@ $("#sections").addEventListener("click", async event => {
   const name = me();
   const id = button.dataset.id;
   const item = MENU.flatMap(section => section.items).find(option => option.id === id);
-  const removing = button.dataset.act === "del";
+  const action = button.dataset.act;
+  const currentQuantity = claims[id]?.[name]?.quantity || 0;
+  const removing = action === "del" || (action === "decrease" && currentQuantity === 1);
   let note = "";
-  let quantity = 1;
-  if (!removing && item.bottles) {
-    const mine = claims[id]?.[name]?.quantity || 0;
-    const takenByOthers = list(id).reduce((sum, person) => sum + person.quantity, 0) - mine;
-    const maximum = Math.min(item.max - 1, item.max - takenByOthers);
-    const answer = prompt(`Combien de bouteilles de ${item.label} ? (1 à ${maximum})`, mine || 1);
-    if (answer === null) return;
-    quantity = Number(answer.trim());
-    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > maximum) {
-      toast(`Choisis un nombre entre 1 et ${maximum}.`);
-      return;
-    }
-  }
+  const quantity = item.bottles ? currentQuantity + (action === "increase" ? 1 : -1) : 1;
   if (!removing && item.note) {
     note = (prompt(item.note) || "").trim();
     if (!note) return;

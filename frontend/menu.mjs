@@ -39,7 +39,7 @@ export const MENU = [
     {id:"d-mousse-choco", label:"Mousse chocolat", max:1},
     {id:"d-autre", label:"Autre dessert", max:0, note:"Quel dessert ?"},
   ]},
-  {id:"boissons", title:"Boissons", sub:"Choisis le nombre de bouteilles que tu apportes. Les bouteilles se partagent entre plusieurs personnes.", items:[
+  {id:"boissons", title:"Boissons", sub:"Utilise + et − pour choisir combien de bouteilles tu apportes.", items:[
     {id:"b-eau-pet", label:"Eau pétillante", max:4, bottles:true},
     {id:"b-eau-plate", label:"Eau plate", max:6, bottles:true},
     {id:"b-coca", label:"Coca (zéro / sans caféine)", max:2, bottles:true},
