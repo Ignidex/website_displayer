@@ -12,3 +12,10 @@ CREATE TABLE IF NOT EXISTS gift_draw (
   created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+INSERT INTO meal_claims (item_id, guest_name, note, created_at)
+SELECT item_id, 'Coco que j''aime', note, created_at
+FROM meal_claims WHERE guest_name = 'Coco que j''aimme'
+ON CONFLICT (item_id, guest_name) DO NOTHING;
+
+DELETE FROM meal_claims WHERE guest_name = 'Coco que j''aimme';
+

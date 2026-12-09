@@ -2,7 +2,7 @@
 
 Le site du repas est accessible sur `/` et le site des cadeaux sur `/cadeaux`. Le dossier `frontend/` contient les deux pages. Le service Node.js dans `backend/` les sert et enregistre les inscriptions et le tirage dans une base PostgreSQL commune.
 
-Il suffit de choisir son prénom pour modifier une inscription. Toute personne ayant le lien peut voir les inscriptions et le tirage. Le premier clic sur **Lancer le tirage** enregistre un résultat partagé. Les 265 combinaisons sont consultables à part.
+Il suffit de choisir son prénom pour modifier une inscription. Toute personne ayant le lien peut voir les inscriptions et le tirage. Le premier clic sur **Lancer le tirage** enregistre un résultat partagé.
 
 ## Déployer sur Render
 

@@ -1,4 +1,4 @@
-export const GUESTS = ["Jean-Luc","Arielle","Maryse","Nika","Laurent","Elo d'amour","Coco que j'aimme","Emeline la goat","Quentin","Manu","Julien","Samu","Val","Louis","Marine","Baptiste"];
+export const GUESTS = ["Jean-Luc","Arielle","Maryse","Nika","Laurent","Elo d'amour","Coco que j'aime","Emeline la goat","Quentin","Manu","Julien","Samu","Val","Louis","Marine","Baptiste"];
 
 // max: nombre de personnes max pour l'élément (0 = illimité). note: demande une précision.
 export const MENU = [
